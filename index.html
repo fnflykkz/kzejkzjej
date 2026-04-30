@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shinra Zen'in — Directeur de l'Institut de Tokyo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Bebas+Neue&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --black: #080808;
+      --deep: #0d0d0f;
+      --surface: #111116;
+      --surface2: #17171e;
+      --border: rgba(180,140,60,0.18);
+      --gold: #c8a84b;
+      --gold2: #e8c97a;
+      --red: #8b1a1a;
+      --red2: #b52020;
+      --text: #e8e0d0;
+      --muted: rgba(232,224,208,0.45);
+      --faint: rgba(232,224,208,0.15);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--black);
+      color: var(--text);
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* ══ NOISE OVERLAY ══ */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.5;
+    }
+
+    /* ══ SCROLLBAR ══ */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); }
+
+    /* ══ INTRO SCREEN ══ */
+    #intro {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+    }
+    #intro.fade-out {
+      animation: introOut 0.8s ease forwards;
+    }
+    @keyframes introOut {
+      to { opacity: 0; pointer-events: none; visibility: hidden; }
+    }
+    .intro-seal {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(120px, 20vw, 180px);
+      font-weight: 300;
+      color: var(--gold);
+      opacity: 0;
+      letter-spacing: -4px;
+      line-height: 1;
+      animation: sealIn 1.2s cubic-bezier(0.16,1,0.3,1) 0.2s forwards;
+      text-shadow: 0 0 120px rgba(200,168,75,0.3);
+    }
+    @keyframes sealIn {
+      from { opacity:0; transform: scale(1.2); filter: blur(20px); }
+      to   { opacity:1; transform: scale(1); filter: blur(0); }
+    }
+    .intro-line {
+      width: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      animation: lineExpand 0.9s ease 1.1s forwards;
+      margin: 24px 0 20px;
+    }
+    @keyframes lineExpand { to { width: min(280px, 60vw); } }
+    .intro-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(28px, 6vw, 52px);
+      letter-spacing: 10px;
+      color: var(--text);
+      opacity: 0;
+      animation: fadeUp 0.7s ease 1.5s forwards;
+    }
+    .intro-sub {
+      font-family: 'Outfit', sans-serif;
+      font-size: 11px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0;
+      animation: fadeUp 0.7s ease 1.9s forwards;
+      margin-top: 8px;
+    }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(12px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ══ NAVBAR ══ */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(24px, 5vw, 80px);
+      height: 64px;
+      background: rgba(8,8,8,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      opacity: 0;
+      animation: navIn 0.6s ease 3s forwards;
+    }
+    @keyframes navIn { to { opacity:1; } }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 2px;
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.3s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--gold);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 1px;
+      background: var(--gold);
+      transition: all 0.3s;
+    }
+
+    /* ══ MOBILE MENU ══ */
+    .mobile-menu {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(8,8,8,0.97);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s;
+    }
+    .mobile-menu.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .mobile-menu a {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 36px;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: 4px;
+      transition: color 0.3s;
+    }
+    .mobile-menu a:hover { color: var(--gold); }
+
+    /* ══ SECTIONS BASE ══ */
+    section {
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* ══ HERO ══ */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 100px clamp(24px, 8vw, 120px) 80px;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      animation: pageIn 1s ease 2.8s forwards;
+    }
+    @keyframes pageIn { to { opacity:1; } }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 80% at 70% 50%, rgba(139,26,26,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 60% at 20% 30%, rgba(200,168,75,0.04) 0%, transparent 50%),
+        linear-gradient(180deg, var(--black) 0%, var(--deep) 100%);
+    }
+
+    .hero-grid-lines {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(200,168,75,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(200,168,75,0.03) 1px, transparent 1px);
+      background-size: 80px 80px;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 1100px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .hero-left { }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 28px;
+    }
+    .hero-tag::before {
+      content: '';
+      display: block;
+      width: 30px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(52px, 7vw, 96px);
+      font-weight: 300;
+      line-height: 0.9;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .hero-title span { color: var(--gold); font-style: italic; }
+
+    .hero-subtitle {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(16px, 2.5vw, 24px);
+      letter-spacing: 8px;
+      color: var(--red2);
+      margin-bottom: 36px;
+      margin-top: 12px;
+    }
+
+    .hero-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-style: italic;
+      color: var(--muted);
+      line-height: 1.7;
+      border-left: 2px solid var(--red2);
+      padding-left: 20px;
+      margin-bottom: 44px;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 32px;
+      background: var(--gold);
+      color: #000;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.3s;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    }
+    .btn-primary:hover {
+      background: var(--gold2);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(200,168,75,0.3);
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 32px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    .btn-secondary:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .hero-right {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .hero-portrait {
+      position: relative;
+      width: 320px;
+      height: 420px;
+    }
+    .portrait-frame {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .portrait-frame::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 50%, rgba(8,8,8,0.9) 100%);
+      z-index: 1;
+    }
+    .portrait-kanji {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 220px;
+      font-weight: 300;
+      color: rgba(200,168,75,0.06);
+      position: absolute;
+      user-select: none;
+    }
+    .portrait-initials {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 100px;
+      font-weight: 300;
+      color: rgba(200,168,75,0.25);
+      position: relative;
+      z-index: 2;
+      letter-spacing: -4px;
+    }
+    .portrait-label {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+      z-index: 2;
+    }
+    .portrait-label h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .portrait-label p {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .corner-deco {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-color: var(--gold);
+      border-style: solid;
+      border-width: 0;
+    }
+    .corner-deco.tl { top: -6px; left: -6px; border-top-width: 1px; border-left-width: 1px; }
+    .corner-deco.tr { top: -6px; right: -6px; border-top-width: 1px; border-right-width: 1px; }
+    .corner-deco.bl { bottom: -6px; left: -6px; border-bottom-width: 1px; border-left-width: 1px; }
+    .corner-deco.br { bottom: -6px; right: -6px; border-bottom-width: 1px; border-right-width: 1px; }
+
+    .hero-stats {
+      position: absolute;
+      right: -40px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      text-align: right;
+    }
+    .stat-pill .stat-val {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .stat-pill .stat-label {
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ══ SECTION HEADERS ══ */
+    .section-header {
+      text-align: center;
+      margin-bottom: 70px;
+    }
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 10px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 20px;
+    }
+    .section-tag::before, .section-tag::after {
+      content: '';
+      display: block;
+      width: 40px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold));
+    }
+    .section-tag::after {
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 5vw, 64px);
+      font-weight: 300;
+      line-height: 1.1;
+      color: var(--text);
+    }
+    .section-title em { color: var(--gold); font-style: italic; }
+    .section-desc {
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 16px auto 0;
+      line-height: 1.8;
+    }
+
+    /* ══ DIVIDER ══ */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 0;
+    }
+
+    /* ══ VISION SECTION ══ */
+    #vision {
+      padding: 120px clamp(24px, 8vw, 120px);
+      background: var(--deep);
+    }
+    .vision-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .vision-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(18px, 2.2vw, 24px);
+      font-weight: 300;
+      line-height: 1.9;
+      color: var(--text);
+    }
+    .vision-text p { margin-bottom: 28px; }
+    .vision-text strong { color: var(--gold); font-weight: 600; }
+    .vision-pillars {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .pillar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      padding: 24px 28px;
+      transition: all 0.3s;
+      cursor: default;
+    }
+    .pillar-card:hover {
+      border-left-color: var(--red2);
+      transform: translateX(4px);
+      background: var(--surface2);
+    }
+    .pillar-card h4 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 16px;
+      letter-spacing: 3px;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .pillar-card p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ══ TEAM SECTION ══ */
+    #equipe {
+      padding: 120px clamp(24px, 8vw, 120px);
+      background: var(--black);
+    }
+    .team-wrapper { max-width: 1100px; margin: 0 auto; }
+
+    /* Directeur card */
+    .director-card {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 48px;
+      align-items: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 40px 48px;
+      margin-bottom: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+    .director-card::before {
+      content: 'DIRECTEUR';
+      position: absolute;
+      top: 20px;
+      right: 28px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 60px;
+      letter-spacing: 8px;
+      color: rgba(200,168,75,0.04);
+      pointer-events: none;
+    }
+    .director-avatar {
+      width: 100px;
+      height: 120px;
+      background: linear-gradient(135deg, var(--surface2) 0%, #1a1a22 100%);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .director-avatar span {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 36px;
+      color: var(--gold);
+      font-weight: 300;
+    }
+    .director-info {}
+    .director-role {
+      font-size: 10px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .director-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 40px;
+      font-weight: 300;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+    .director-desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.8;
+      max-width: 580px;
+    }
+    .director-traits {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .trait {
+      padding: 4px 14px;
+      border: 1px solid var(--border);
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Sub-director */
+    .subdirector-card {
+      background: var(--surface);
+      border: 1px solid rgba(139,26,26,0.3);
+      border-top: 2px solid var(--red2);
+      padding: 28px 32px;
+      margin-bottom: 48px;
+      display: grid;
+      grid-template-columns: 60px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .sub-avatar {
+      width: 60px;
+      height: 70px;
+      background: rgba(139,26,26,0.15);
+      border: 1px solid rgba(139,26,26,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sub-avatar span {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      color: var(--red2);
+    }
+    .sub-role {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--red2);
+      margin-bottom: 4px;
+    }
+    .sub-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-weight: 300;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .sub-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* Council grid */
+    .council-label {
+      font-size: 10px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .council-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .council-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 24px;
+      transition: all 0.3s;
+      cursor: default;
+      position: relative;
+      overflow: hidden;
+    }
+    .council-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transition: transform 0.3s;
+    }
+    .council-card:hover {
+      background: var(--surface);
+      transform: translateY(-4px);
+    }
+    .council-card:hover::after { transform: scaleX(1); }
+    .council-initial {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 32px;
+      color: var(--gold);
+      font-weight: 300;
+      margin-bottom: 12px;
+      opacity: 0.6;
+    }
+    .council-role-tag {
+      font-size: 9px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .council-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .council-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ══ REFORMS SECTION ══ */
+    #reformes {
+      padding: 120px clamp(24px, 8vw, 120px);
+      background: var(--deep);
+    }
+    .reforms-wrapper { max-width: 1100px; margin: 0 auto; }
+
+    .reform-tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 56px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .reform-tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      padding: 14px 24px;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all 0.3s;
+    }
+    .tab-btn.active {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+    .tab-btn:hover:not(.active) { color: var(--text); }
+
+    .reform-panel { display: none; }
+    .reform-panel.active { display: block; animation: panelIn 0.4s ease; }
+    @keyframes panelIn {
+      from { opacity:0; transform:translateY(16px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .reform-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+    .reform-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 80px;
+      line-height: 0.85;
+      color: rgba(200,168,75,0.12);
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .reform-header-text {}
+    .reform-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(30px, 4vw, 46px);
+      font-weight: 300;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .reform-intro {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.8;
+      max-width: 680px;
+    }
+
+    .reform-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .reform-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 28px;
+      transition: border-color 0.3s;
+    }
+    .reform-item:hover { border-color: rgba(200,168,75,0.35); }
+    .reform-item-icon {
+      font-size: 22px;
+      margin-bottom: 14px;
+      display: block;
+    }
+    .reform-item h4 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .reform-item p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .reform-item.wide {
+      grid-column: span 2;
+    }
+
+    /* Hierarchy chart */
+    .hierarchy-chain {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .h-rank {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 16px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      transition: all 0.3s;
+    }
+    .h-rank:last-child { border-bottom: 1px solid var(--border); }
+    .h-rank:hover { background: var(--surface2); }
+    .h-rank-badge {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 12px;
+      letter-spacing: 2px;
+      padding: 3px 12px;
+      flex-shrink: 0;
+      min-width: 90px;
+      text-align: center;
+    }
+    .h-rank-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+      flex: 1;
+    }
+    .h-rank-desc {
+      font-size: 12px;
+      color: var(--muted);
+      max-width: 300px;
+      line-height: 1.5;
+    }
+
+    /* Titles grid */
+    .titles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .title-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 24px 20px;
+      text-align: center;
+      transition: all 0.3s;
+    }
+    .title-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-4px);
+    }
+    .title-emblem {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 36px;
+      color: var(--gold);
+      margin-bottom: 12px;
+      display: block;
+    }
+    .title-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 15px;
+      letter-spacing: 3px;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .title-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ══ CTA SECTION ══ */
+    #cta {
+      padding: 100px clamp(24px, 8vw, 120px);
+      background: var(--black);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    #cta::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 50% 60% at 50% 50%, rgba(139,26,26,0.1), transparent);
+    }
+    .cta-content { position: relative; z-index: 2; }
+    .cta-seal {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 80px;
+      font-weight: 300;
+      color: rgba(200,168,75,0.15);
+      display: block;
+      margin-bottom: 24px;
+      animation: rotate 20s linear infinite;
+    }
+    @keyframes rotate { to { transform: rotate(360deg); } }
+    .cta-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 5vw, 60px);
+      font-weight: 300;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+    .cta-title em { color: var(--gold); }
+    .cta-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 40px;
+      line-height: 1.8;
+    }
+
+    /* ══ FOOTER ══ */
+    footer {
+      padding: 40px clamp(24px, 8vw, 120px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: gap;
+    }
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      color: var(--gold);
+    }
+    .footer-copy {
+      font-size: 11px;
+      color: var(--faint);
+      letter-spacing: 2px;
+    }
+    .footer-kanji {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      color: var(--faint);
+    }
+
+    /* ══ REVEAL ANIMATION ══ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ══ RESPONSIVE ══ */
+    @media (max-width: 900px) {
+      .hero-content { grid-template-columns: 1fr; gap: 48px; }
+      .hero-right { order: -1; }
+      .hero-stats { position: static; transform: none; flex-direction: row; justify-content: center; }
+      .hero-portrait { width: 240px; height: 300px; }
+      .vision-grid { grid-template-columns: 1fr; gap: 48px; }
+      .reform-body { grid-template-columns: 1fr; }
+      .reform-item.wide { grid-column: span 1; }
+      .titles-grid { grid-template-columns: 1fr 1fr; }
+      .director-card { grid-template-columns: 1fr; gap: 24px; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+    }
+    @media (max-width: 600px) {
+      .titles-grid { grid-template-columns: 1fr; }
+      .council-grid { grid-template-columns: 1fr 1fr; }
+      .h-rank { flex-wrap: wrap; }
+      .h-rank-desc { max-width: 100%; }
+      footer { flex-direction: column; gap: 16px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ INTRO ══ -->
+<div id="intro">
+  <div class="intro-seal">禪</div>
+  <div class="intro-line"></div>
+  <div class="intro-name">SHINRA ZEN'IN</div>
+  <div class="intro-sub">Institut de Tokyo · Candidature Directeur</div>
+</div>
+
+<!-- ══ MOBILE MENU ══ -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#hero" onclick="closeMobile()">Accueil</a>
+  <a href="#vision" onclick="closeMobile()">Vision</a>
+  <a href="#equipe" onclick="closeMobile()">Équipe</a>
+  <a href="#reformes" onclick="closeMobile()">Réformes</a>
+  <a href="#cta" onclick="closeMobile()">Soutenir</a>
+</div>
+
+<!-- ══ NAVBAR ══ -->
+<nav>
+  <a href="#hero" class="nav-logo">S. ZEN'IN</a>
+  <ul class="nav-links">
+    <li><a href="#hero">Accueil</a></li>
+    <li><a href="#vision">Vision</a></li>
+    <li><a href="#equipe">Équipe</a></li>
+    <li><a href="#reformes">Réformes</a></li>
+    <li><a href="#cta">Soutenir</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-lines"></div>
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="hero-tag">Candidature Officielle — Institut de Tokyo</div>
+      <h1 class="hero-title">Shinra<br><span>Zen'in</span></h1>
+      <div class="hero-subtitle">Directeur de l'Institut</div>
+      <p class="hero-quote">
+        "Tokyo ne se gouverne pas par des mots.<br>
+        Elle se construit par la vision, la discipline,<br>
+        et l'excellence absolue de ses exorcistes."
+      </p>
+      <div class="hero-cta">
+        <a href="#reformes" class="btn-primary">Voir les Réformes →</a>
+        <a href="#vision" class="btn-secondary">Notre Vision</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-portrait">
+        <div class="corner-deco tl"></div>
+        <div class="corner-deco tr"></div>
+        <div class="corner-deco bl"></div>
+        <div class="corner-deco br"></div>
+        <div class="portrait-frame">
+          <div class="portrait-kanji">禪</div>
+          <div class="portrait-initials">SZ</div>
+          <div class="portrait-label">
+            <h3>Shinra Zen'in</h3>
+            <p>Candidat Directeur</p>
+          </div>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-pill">
+          <div class="stat-val">S</div>
+          <div class="stat-label">Classe</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-val">6</div>
+          <div class="stat-label">Conseillers</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-val">6</div>
+          <div class="stat-label">Réformes</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ VISION ══ -->
+<section id="vision">
+  <div style="max-width:1100px; margin:0 auto;">
+    <div class="section-header reveal">
+      <div class="section-tag">Piliers du Mandat</div>
+      <h2 class="section-title">Vision & <em>Ambition</em></h2>
+      <p class="section-desc">Une institution ne vaut que par ceux qui la portent. Voici les fondements d'un règne construit pour durer.</p>
+    </div>
+    <div class="vision-grid">
+      <div class="vision-text reveal">
+        <p>
+          Je me présente devant vous en tant que <strong>Shinra Zen'in</strong>, héritier de la lignée la plus ancienne de l'exorcisme japonais, et candidat à la direction de l'Institut de Tokyo.
+        </p>
+        <p>
+          Ma conviction est simple : <strong>Tokyo mérite mieux que l'ordinaire.</strong> Cette institution a été bâtie sur le sang et la discipline de nos ancêtres. Elle ne peut être dirigée par des compromis ou des demi-mesures.
+        </p>
+        <p>
+          Je ne cherche pas à concentrer le pouvoir. Je cherche à construire une structure qui survivra à mon règne — une institution <strong>plus forte, plus juste, plus redoutée</strong> que tout ce qui a précédé.
+        </p>
+        <p>
+          Chaque décision sera prise avec une seule question : <strong>est-ce dans l'intérêt de Tokyo ?</strong>
+        </p>
+      </div>
+      <div class="vision-pillars reveal">
+        <div class="pillar-card">
+          <h4>⚔ Autorité par l'Excellence</h4>
+          <p>Le leadership ne se proclame pas. Il se prouve sur le terrain et dans chaque décision stratégique. Mon autorité sera fondée sur la compétence, non sur le titre.</p>
+        </div>
+        <div class="pillar-card">
+          <h4>⚖ Équilibre du Pouvoir</h4>
+          <p>Un directeur seul détruit ce qu'il gouverne. Le Conseil sera doté d'un pouvoir réel et contraignant. L'équilibre institutionnel est ma garantie contre la tyrannie.</p>
+        </div>
+        <div class="pillar-card">
+          <h4>🏯 Primauté de Tokyo</h4>
+          <p>Chaque réforme, chaque alliance, chaque décision sera évaluée à l'aune d'un seul critère : renforce-t-elle la position de Tokyo dans l'échiquier des factions ?</p>
+        </div>
+        <div class="pillar-card">
+          <h4>📜 Méritocratie Absolue</h4>
+          <p>Le nom de famille n'achète aucun grade. La puissance se prouve. L'engagement se mesure. La progression sera le reflet fidèle de la valeur réelle.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ EQUIPE ══ -->
+<section id="equipe">
+  <div class="team-wrapper">
+    <div class="section-header reveal">
+      <div class="section-tag">Structure Dirigeante</div>
+      <h2 class="section-title">L'<em>Équipe</em> Dirigeante</h2>
+      <p class="section-desc">Des individus sélectionnés pour leur excellence, leur loyauté et leur compétence stratégique irréprochable.</p>
+    </div>
+
+    <!-- Directeur -->
+    <div class="director-card reveal">
+      <div class="director-avatar"><span>SZ</span></div>
+      <div class="director-info">
+        <div class="director-role">Directeur de l'Institut</div>
+        <h3 class="director-name">Shinra Zen'in</h3>
+        <p class="director-desc">
+          Patriarche du clan Zen'in et candidat à la direction de l'Institut de Tokyo. 
+          Stratège de formation, Shinra allie une intelligence politique rare à une puissance occulte de classe S. 
+          Son style de leadership — charismatique en surface, impitoyablement exigeant dans les faits — 
+          a forgé sa réputation au fil de décisions difficiles prises dans l'intérêt de Tokyo. 
+          Il porte la conviction que l'excellence n'est pas une option : c'est la condition minimale d'existence.
+        </p>
+        <div class="director-traits">
+          <span class="trait">Classe S</span>
+          <span class="trait">Charismatique</span>
+          <span class="trait">Stratège</span>
+          <span class="trait">Exigeant</span>
+          <span class="trait">Clan Zen'in</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sous-directeur -->
+    <div class="subdirector-card reveal">
+      <div class="sub-avatar"><span>KA</span></div>
+      <div>
+        <div class="sub-role">Sous-Directeur</div>
+        <h3 class="sub-name">Kito Akirama</h3>
+        <p class="sub-desc">
+          Homme de confiance absolue du Directeur, Kito Akirama incarne la rigueur silencieuse qui maintient une institution debout. 
+          Second dans la hiérarchie, il prend le commandement opérationnel en l'absence du Directeur. 
+          Son sens de l'honneur et sa capacité à stabiliser les crises internes font de lui le pilier invisible sur lequel repose Tokyo.
+          <br><br>
+          <em style="color: var(--muted); font-style: italic;">Spécialité : Coordination stratégique · Gestion de crise · Diplomatie interne</em>
+        </p>
+      </div>
+    </div>
+
+    <!-- Conseil -->
+    <div class="reveal">
+      <div class="council-label">— Conseil de l'Institut</div>
+      <div class="council-grid">
+        <div class="council-card">
+          <div class="council-initial">RK</div>
+          <div class="council-role-tag">Conseil · Stratégie</div>
+          <div class="council-name">Ren Kamo</div>
+          <p class="council-desc">Architecte des décisions stratégiques à long terme. Analyse froide, vision large. Il voit cinq coups à l'avance.</p>
+        </div>
+        <div class="council-card">
+          <div class="council-initial">ST</div>
+          <div class="council-role-tag">Conseil · Discipline</div>
+          <div class="council-name">Senta Takeda</div>
+          <p class="council-desc">Garant de l'ordre interne et de l'application du règlement. Intransigeant sur les principes, inflexible sur les sanctions.</p>
+        </div>
+        <div class="council-card">
+          <div class="council-initial">RT</div>
+          <div class="council-role-tag">Conseil · Formation</div>
+          <div class="council-name">Ryota Tensa</div>
+          <p class="council-desc">Responsable du développement des exorcistes. Il transforme le potentiel brut en puissance maîtrisée.</p>
+        </div>
+        <div class="council-card">
+          <div class="council-initial">SI</div>
+          <div class="council-role-tag">Conseil · Diplomatie</div>
+          <div class="council-name">Seiya Inumaki</div>
+          <p class="council-desc">Maître des relations extérieures. Chaque mot est une arme, chaque accord une victoire calculée.</p>
+        </div>
+        <div class="council-card">
+          <div class="council-initial">HY</div>
+          <div class="council-role-tag">Conseil · Renseignement</div>
+          <div class="council-name">Hikaru Yasa</div>
+          <p class="council-desc">Œil et mémoire du Conseil. Son réseau d'informations garantit que Tokyo n'est jamais prise par surprise.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ REFORMS ══ -->
+<section id="reformes">
+  <div class="reforms-wrapper">
+    <div class="section-header reveal">
+      <div class="section-tag">Programme Officiel</div>
+      <h2 class="section-title">Les <em>Réformes</em></h2>
+      <p class="section-desc">Six axes de transformation pour élever Tokyo au rang de faction incontestée de l'exorcisme japonais.</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="reform-tabs reveal">
+      <button class="tab-btn active" onclick="switchTab(0)">I · Sections</button>
+      <button class="tab-btn" onclick="switchTab(1)">II · Clans</button>
+      <button class="tab-btn" onclick="switchTab(2)">III · Évolution</button>
+      <button class="tab-btn" onclick="switchTab(3)">IV · Distinctions</button>
+      <button class="tab-btn" onclick="switchTab(4)">V · Formation</button>
+      <button class="tab-btn" onclick="switchTab(5)">VI · Stratégie</button>
+    </div>
+
+    <!-- Panel 0: Sections -->
+    <div class="reform-panel active" id="panel-0">
+      <div class="reform-header">
+        <div class="reform-number">01</div>
+        <div class="reform-header-text">
+          <h3 class="reform-title">Organisation des Sections Académiques</h3>
+          <p class="reform-intro">L'Institut de Tokyo opère à travers six sections spécialisées, chacune constituant un pilier indispensable à la puissance globale de la faction. Leur séparation n'est pas administrative — elle est stratégique.</p>
+        </div>
+      </div>
+      <div class="reform-body">
+        <div class="reform-item">
+          <span class="reform-item-icon">⚙️</span>
+          <h4>Production & Logistique</h4>
+          <p>Colonne vertébrale économique de l'Institut. Responsable de l'équipement des exorcistes, de la gestion des ressources internes et externes, et de l'exploitation des territoires contrôlés. Une section réformée, renforcée et centrale.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">⚖️</span>
+          <h4>Section Judiciaire</h4>
+          <p>Organe d'autorité et de sanction. Garant du respect du règlement, de la collecte fiscale structurée, et de la sécurisation des procédures officielles. Ses membres disposent d'une autorité prioritaire en service actif.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">🔬</span>
+          <h4>Section Scientifique</h4>
+          <p>Force de progression à long terme. Organisée autour de projets biannuels présentés devant le Conseil, elle développe les avancées technologiques et stratégiques de la faction avec une liberté d'action encadrée.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">🎓</span>
+          <h4>Section Académique</h4>
+          <p>Cœur pédagogique de l'Institut. Accessible à partir de Semi-Classe 2, elle structure l'enseignement de l'énergie occulte, des disciplines martiales et des techniques de spécialisation selon un programme annuel rigoureux.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">🌐</span>
+          <h4>Section Diplomatique</h4>
+          <p>Pilier des relations extérieures. Avec une autorité totale lors des interactions officielles, elle négocie, représente et protège les intérêts de Tokyo face aux autres factions.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">🗺️</span>
+          <h4>Section Stratégique</h4>
+          <p>Cerveau militaire de la faction. Elle commande l'armée en situation de conflit, élabore les stratégies en amont, et détermine quand combattre et quand négocier en coordination avec la Diplomatie.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 1: Clans -->
+    <div class="reform-panel" id="panel-1">
+      <div class="reform-header">
+        <div class="reform-number">02</div>
+        <div class="reform-header-text">
+          <h3 class="reform-title">Influence des Clans de Tokyo</h3>
+          <p class="reform-intro">Les clans sont l'âme de Tokyo. Leur influence sera reconnue, structurée et canalisée dans un cadre qui valorise l'action concrète plutôt que le simple héritage de sang.</p>
+        </div>
+      </div>
+      <div class="reform-body">
+        <div class="reform-item">
+          <span class="reform-item-icon">👑</span>
+          <h4>Clans Majeurs</h4>
+          <p>Les grandes familles fondatrices de l'exorcisme japonais. Leur présence confère prestige et puissance politique à l'Institut. Leur représentant siège au Conseil lors des assemblées élargies et pèse sur les décisions stratégiques de long terme.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">🏮</span>
+          <h4>Clans Mineurs</h4>
+          <p>Familles affiliées à Tokyo, contribuant par leurs techniques héréditaires et leur capacité militaire. Acteurs de terrain, leur loyauté est récompensée par une intégration progressive aux structures décisionnelles.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">📋</span>
+          <h4>Projet Annuel Obligatoire</h4>
+          <p>Chaque clan devra présenter annuellement un projet collectif au Conseil : événement interne, initiative inter-factions, ou contribution structurante. Le prestige ne se déclare pas — il se prouve par l'action.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">🤝</span>
+          <h4>Réunions Biannuelles</h4>
+          <p>Tous les deux ans, une assemblée réunit l'ensemble des chefs de clan et le Conseil. Le Conseil y adopte une posture d'écoute active : les propositions des clans sont recueillies, étudiées, et mises en œuvre si jugées pertinentes.</p>
+        </div>
+        <div class="reform-item wide">
+          <span class="reform-item-icon">⚔️</span>
+          <h4>Impact Politique, Militaire & Stratégique</h4>
+          <p>Les clans ne sont pas de simples entités décoratives. Leur influence s'exerce à trois niveaux : politiquement, en orientant les décisions du Conseil lors des assemblées ; militairement, en fournissant les combattants et techniques héréditaires les plus redoutables ; stratégiquement, en pesant sur les alliances et les équilibres de pouvoir entre factions. Un Tokyo fort est un Tokyo où ses clans agissent en concert.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 2: Évolution -->
+    <div class="reform-panel" id="panel-2">
+      <div class="reform-header">
+        <div class="reform-number">03</div>
+        <div class="reform-header-text">
+          <h3 class="reform-title">Système d'Évolution & Promotion</h3>
+          <p class="reform-intro">La progression au sein de l'Institut sera le reflet fidèle de la valeur réelle de chaque exorciste. Mérite, engagement, et excellence — dans cet ordre.</p>
+        </div>
+      </div>
+      <div class="reform-body">
+        <div class="reform-item wide">
+          <h4>Hiérarchie des Grades</h4>
+          <div class="hierarchy-chain" style="margin-top:16px;">
+            <div class="h-rank">
+              <div class="h-rank-badge" style="background:rgba(200,168,75,0.15);color:var(--gold);">Classe S</div>
+              <div class="h-rank-name">Élite Absolue</div>
+              <div class="h-rank-desc">Reconnaissance directe par le Directeur. Aucun processus formel — la légitimité est incontestable.</div>
+            </div>
+            <div class="h-rank">
+              <div class="h-rank-badge" style="background:rgba(200,168,75,0.1);color:var(--gold2);">Classe 1</div>
+              <div class="h-rank-name">Hauts Gradés</div>
+              <div class="h-rank-desc">Décision exclusive du Conseil. Aucun dossier requis — la valeur est connue de tous.</div>
+            </div>
+            <div class="h-rank">
+              <div class="h-rank-badge" style="background:rgba(139,26,26,0.2);color:var(--red2);">Semi-Classe 1</div>
+              <div class="h-rank-name">Moyens Gradés Supérieurs</div>
+              <div class="h-rank-desc">Dossier + validation du chef de section + reconnaissance du Conseil obligatoires.</div>
+            </div>
+            <div class="h-rank">
+              <div class="h-rank-badge" style="background:rgba(100,100,120,0.2);color:#aaa;">Classe 2</div>
+              <div class="h-rank-name">Moyens Gradés</div>
+              <div class="h-rank-desc">Dossier de présentation et retour écrit du responsable de section.</div>
+            </div>
+            <div class="h-rank">
+              <div class="h-rank-badge" style="background:rgba(60,60,80,0.3);color:#888;">Semi-Classe 2</div>
+              <div class="h-rank-name">Bas Gradés Supérieurs</div>
+              <div class="h-rank-desc">Dossier personnel basé sur l'investissement réel, avec preuve préférable.</div>
+            </div>
+            <div class="h-rank">
+              <div class="h-rank-badge" style="background:rgba(40,40,60,0.4);color:#666;">Classe 3 – 4</div>
+              <div class="h-rank-name">Bas Gradés</div>
+              <div class="h-rank-desc">Présentation libre de son investissement. Confiance accordée, preuves valorisées.</div>
+            </div>
+          </div>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">📄</span>
+          <h4>Dossier de Présentation</h4>
+          <p>Pour les grades intermédiaires : un document synthétique listant cours suivis, missions effectuées, initiatives prises. Aucune exigence esthétique — seul le fond compte.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">🔐</span>
+          <h4>Système de Confiance & Preuve</h4>
+          <p>Les déclarations sont acceptées par défaut. Une preuve multiplie la valeur d'une action. Ce système responsabilise sans rigidité bureaucratique excessive.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 3: Distinctions -->
+    <div class="reform-panel" id="panel-3">
+      <div class="reform-header">
+        <div class="reform-number">04</div>
+        <div class="reform-header-text">
+          <h3 class="reform-title">Distinctions & Titres d'Honneur</h3>
+          <p class="reform-intro">Au-delà des grades formels, l'Institut reconnaîtra l'excellence par des titres spéciaux conférant prestige, privilèges et responsabilités particulières.</p>
+        </div>
+      </div>
+      <div class="reform-body">
+        <div class="reform-item wide">
+          <div class="titles-grid">
+            <div class="title-card">
+              <span class="title-emblem">⚔</span>
+              <div class="title-name">Lame de l'Institut</div>
+              <p class="title-desc">Décerné à l'exorciste ayant accompli l'exploit de combat le plus décisif pour Tokyo dans l'année.</p>
+            </div>
+            <div class="title-card">
+              <span class="title-emblem">🛡</span>
+              <div class="title-name">Gardien de Tokyo</div>
+              <p class="title-desc">Titre de loyauté absolue. Récompense une dévotion sans faille à la faction, prouvée sur la durée.</p>
+            </div>
+            <div class="title-card">
+              <span class="title-emblem">👁</span>
+              <div class="title-name">Œil du Conseil</div>
+              <p class="title-desc">Accordé à l'exorciste dont le renseignement ou l'analyse a permis d'éviter une catastrophe.</p>
+            </div>
+            <div class="title-card">
+              <span class="title-emblem">🔥</span>
+              <div class="title-name">Éclat de Sang</div>
+              <p class="title-desc">Reconnaissance de la puissance occulte brute. Réservé aux exorcistes dont la technique dépasse l'entendement.</p>
+            </div>
+            <div class="title-card">
+              <span class="title-emblem">📜</span>
+              <div class="title-name">Scribe de l'Institution</div>
+              <p class="title-desc">Décerné pour une contribution exceptionnelle à la structure, aux règles ou à l'organisation de Tokyo.</p>
+            </div>
+            <div class="title-card">
+              <span class="title-emblem">⚖</span>
+              <div class="title-name">Pilier de Justice</div>
+              <p class="title-desc">Titre judiciaire suprême. Accordé à celui dont l'application de la loi a été exemplaire et incontestée.</p>
+            </div>
+          </div>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">🏆</span>
+          <h4>Critères d'Attribution</h4>
+          <p>Les titres sont attribués par le Directeur sur proposition du Conseil. Ils peuvent être révoqués en cas de trahison ou de comportement indigne. Ils confèrent des privilèges spécifiques définis lors de l'attribution.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">🌟</span>
+          <h4>Prestige & Effets Concrets</h4>
+          <p>Un titre d'honneur confère une autorité symbolique reconnue, un accès à des ressources supplémentaires, et une voix consultative dans les délibérations du Conseil pour les questions liées au domaine du titre.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 4: Formation -->
+    <div class="reform-panel" id="panel-4">
+      <div class="reform-header">
+        <div class="reform-number">05</div>
+        <div class="reform-header-text">
+          <h3 class="reform-title">Approche de Formation & Transmission</h3>
+          <p class="reform-intro">La formation à l'Institut de Tokyo ne tolère ni la médiocrité, ni la stagnation. Chaque méthode est conçue pour forger des exorcistes capables de faire face à l'adversité la plus extrême.</p>
+        </div>
+      </div>
+      <div class="reform-body">
+        <div class="reform-item">
+          <span class="reform-item-icon">💪</span>
+          <h4>Formation Pratique</h4>
+          <p>Missions mensuelles à danger graduable. Entraînements de combat entre exorcistes. Simulation de batailles réelles. La théorie sans pratique est une illusion — chaque leçon finit sur le terrain.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">🧠</span>
+          <h4>Formation Mentale</h4>
+          <p>Cours d'analyse stratégique, de lecture de situations, et de prise de décision sous pression. Un exorciste sans maîtrise mentale est une arme qui se retourne contre son porteur.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">🗡️</span>
+          <h4>Disciplines Transmises</h4>
+          <p>Énergie occulte — maîtrise et spécialisation. Jujutsu, Taijutsu, Kenjutsu. Techniques de scellement. Contrôle et développement des capacités propres. La maîtrise de deux disciplines minimum est exigée.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">📅</span>
+          <h4>Programme Académique Annuel</h4>
+          <p>Un programme structuré par axes thématiques, défini par le gérant de la Section Académique, présenté au Conseil. Trois cours et un entraînement minimum par membre de section chaque année.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">🎯</span>
+          <h4>Élitisme & Rigueur</h4>
+          <p>La Section Académique est réservée aux Semi-Classe 2 et plus. Les Classe 1 et au-delà ne suivent plus de cours — ils les dispensent, ou forment par l'exemple. La hiérarchie pédagogique est aussi stricte que la hiérarchie de combat.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">📊</span>
+          <h4>Valorisation de l'Investissement</h4>
+          <p>La participation aux cours pèse lourd dans les décisions de promotion. Apprendre est un acte de force à Tokyo. L'absentéisme pédagogique est un signal négatif enregistré et mémorisé par le Conseil.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 5: Stratégie -->
+    <div class="reform-panel" id="panel-5">
+      <div class="reform-header">
+        <div class="reform-number">06</div>
+        <div class="reform-header-text">
+          <h3 class="reform-title">Stratégie & Coordination en Conflit</h3>
+          <p class="reform-intro">Tokyo ne combat pas au hasard. Chaque engagement est préparé, structuré, commandé. La victoire n'est pas un accident — c'est le résultat d'une organisation supérieure à l'adversaire.</p>
+        </div>
+      </div>
+      <div class="reform-body">
+        <div class="reform-item">
+          <span class="reform-item-icon">🗺️</span>
+          <h4>Commandement Unifié</h4>
+          <p>En situation de conflit, la Section Stratégique détient l'autorité de commandement sur toutes les forces, hors Classes S et Semi-S. Ses ordres sont exécutés sans discussion. La chaîne de commandement ne souffre aucune ambiguïté.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">📐</span>
+          <h4>Préparation Permanente</h4>
+          <p>Des stratégies multiples sont élaborées en amont, adaptées aux forces et équipements disponibles. Tokyo n'improvise pas — elle applique le plan le plus adapté à la situation rencontrée.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">🎯</span>
+          <h4>Objectif Défensif Prioritaire</h4>
+          <p>L'objectif en bataille est de repousser, non d'éliminer. Shibuya est le territoire à défendre et dominer. Les engagements sur le terrain adverse sont soumis à validation stratégique préalable.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">🤝</span>
+          <h4>Coordination Stratégie–Diplomatie</h4>
+          <p>Les deux sections travaillent en tandem constant. La Section Stratégique évalue si un combat est avantageux ; si ce n'est pas le cas, elle peut déclencher un basculement vers la négociation diplomatique en temps réel.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">🏋️</span>
+          <h4>Entraînements de Bataille</h4>
+          <p>Des simulations d'affrontements collectifs sont organisées régulièrement. Elles permettent d'améliorer la coordination, de tester les stratégies, et de former les exorcistes à agir en unité sous pression.</p>
+        </div>
+        <div class="reform-item">
+          <span class="reform-item-icon">🔄</span>
+          <h4>Adaptation Continue</h4>
+          <p>Aucune stratégie n'est gravée dans le marbre. Elles évoluent avec la composition des forces, les équipements disponibles, et les leçons tirées de chaque engagement. L'ennemi s'adapte — Tokyo aussi.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ CTA ══ -->
+<section id="cta">
+  <div class="cta-content">
+    <div class="reveal">
+      <span class="cta-seal">禪</span>
+      <h2 class="cta-title">Tokyo mérite<br>le <em>meilleur</em>.</h2>
+      <p class="cta-sub">
+        La direction de l'Institut n'est pas un titre.<br>
+        C'est une responsabilité envers chaque exorciste qui porte les couleurs de Tokyo.
+      </p>
+      <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+        <a href="#vision" class="btn-primary">Découvrir la Vision</a>
+        <a href="#reformes" class="btn-secondary">Lire les Réformes</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-logo">Shinra Zen'in — Institut de Tokyo</div>
+  <div class="footer-copy">Candidature Officielle · Élection Directeur · RP Jujutsu Kaisen</div>
+  <div class="footer-kanji">禪院</div>
+</footer>
+
+<script>
+  /* ── Intro dismiss ── */
+  setTimeout(() => {
+    document.getElementById('intro').classList.add('fade-out');
+  }, 2600);
+
+  /* ── Mobile menu ── */
+  function toggleMobile() {
+    document.getElementById('mobileMenu').classList.toggle('open');
+  }
+  function closeMobile() {
+    document.getElementById('mobileMenu').classList.remove('open');
+  }
+
+  /* ── Tab system ── */
+  function switchTab(idx) {
+    document.querySelectorAll('.tab-btn').forEach((b,i) => {
+      b.classList.toggle('active', i === idx);
+    });
+    document.querySelectorAll('.reform-panel').forEach((p,i) => {
+      p.classList.toggle('active', i === idx);
+    });
+  }
+
+  /* ── Scroll reveal ── */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  /* ── Navbar scroll effect ── */
+  window.addEventListener('scroll', () => {
+    const nav = document.querySelector('nav');
+    nav.style.background = window.scrollY > 60
+      ? 'rgba(8,8,8,0.97)'
+      : 'rgba(8,8,8,0.85)';
+  });
+</script>
+</body>
+</html>
